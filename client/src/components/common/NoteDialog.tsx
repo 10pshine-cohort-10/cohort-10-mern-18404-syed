@@ -51,7 +51,7 @@ function NoteDialog({ onClose, onSave }: NoteDialogProps) {
       const focusableElements = getFocusableElements()
       const firstElement = focusableElements[0]
       const lastElement = focusableElements[focusableElements.length - 1]
-      const focusIsOutside = !dialog.contains(document.activeElement)
+      const focusIsOutside = !dialogRef.current?.contains(document.activeElement)
 
       if (!firstElement || !lastElement) {
         event.preventDefault()
