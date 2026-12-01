@@ -21,8 +21,10 @@
 }
 
 .app-header__search:focus-within {
-  border-color: #cfc1f5;
-  box-shadow: 0 0 0 3px rgb(112 71 235 / 8%);
+  border-color: #7047eb;
+  outline: 2px solid #7047eb;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgb(112 71 235 / 14%);
 }
 
 .app-header__search-icon {
