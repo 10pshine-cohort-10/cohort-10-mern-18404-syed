@@ -137,13 +137,18 @@
 @media (max-width: 768px) {
   .sidebar {
     width: min(280px, 84vw);
+    visibility: hidden;
+    pointer-events: none;
     transform: translateX(-105%);
-    transition: transform 220ms ease;
+    transition: transform 220ms ease, visibility 0s linear 220ms;
     box-shadow: 16px 0 40px rgb(35 23 67 / 8%);
   }
 
   .sidebar--open {
+    visibility: visible;
+    pointer-events: auto;
     transform: translateX(0);
+    transition: transform 220ms ease, visibility 0s;
   }
 
   .mobile-menu-button {
