@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Archive, FileText, LayoutDashboard, Settings, Star, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import './Sidebar.css'
@@ -25,10 +25,10 @@ function Sidebar() {
   return () => mediaQuery.removeEventListener('change', updateViewport)
  }, [])
 
- const close = () => {
+ const close = useCallback(() => {
   setIsOpen(false)
   if (isMobile) menuButtonRef.current?.focus()
- }
+ }, [isMobile])
 
  useEffect(() => {
   if (!isOpen || !isMobile) return
@@ -66,7 +66,7 @@ function Sidebar() {
 
   document.addEventListener('keydown', handleKeyDown)
   return () => document.removeEventListener('keydown', handleKeyDown)
- }, [isOpen, isMobile])
+ }, [isOpen, isMobile, close])
 
  return <>
   <button ref={menuButtonRef} className="mobile-menu-button" type="button" aria-label="Open navigation menu" aria-expanded={isOpen} aria-controls="main-navigation-drawer" onClick={() => setIsOpen(true)}><span/><span/><span/></button>
