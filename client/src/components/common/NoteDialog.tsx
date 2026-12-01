@@ -12,6 +12,7 @@ function NoteDialog({ onClose, onSave }: NoteDialogProps) {
   const [category, setCategory] = useState('Personal')
 
   const dialogRef = useRef<HTMLElement>(null)
+  const titleInputRef = useRef<HTMLInputElement>(null)
   const onCloseRef = useRef(onClose)
   const previouslyFocusedElement = useRef<HTMLElement | null>(null)
 
@@ -36,8 +37,8 @@ function NoteDialog({ onClose, onSave }: NoteDialogProps) {
         ),
       ).filter(element => element.getClientRects().length > 0)
 
-    // Move focus into the dialog when it opens.
-    getFocusableElements()[0]?.focus()
+    // Focus the Title field when the dialog opens.
+    titleInputRef.current?.focus()
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
@@ -125,6 +126,7 @@ function NoteDialog({ onClose, onSave }: NoteDialogProps) {
           <label className="note-dialog__field">
             <span>Title</span>
             <input
+              ref={titleInputRef}
               maxLength={100}
               value={title}
               onChange={event => setTitle(event.target.value)}
