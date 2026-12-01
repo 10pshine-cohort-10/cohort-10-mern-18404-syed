@@ -1,4 +1,5 @@
 import Sidebar from './components/layout/Sidebar'
+import Header from './components/layout/Header'
 import './App.css'
 
 function App() {
@@ -6,6 +7,7 @@ function App() {
     <div className="app-shell">
       <Sidebar />
       <main className="app-main" id="dashboard">
+        <Header />
         <div className="app-main__eyebrow">YOUR PERSONAL WORKSPACE</div>
         <h1>Good afternoon</h1>
         <p className="app-main__description">
