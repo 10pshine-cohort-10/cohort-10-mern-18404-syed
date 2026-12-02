@@ -1,0 +1,158 @@
+.app-header {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 58px;
+}
+
+.app-header__search {
+  display: flex;
+  width: min(100%, 390px);
+  height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 13px;
+  border: 1px solid #eeeaf4;
+  border-radius: 11px;
+  background: #fff;
+  color: #91899f;
+}
+
+.app-header__search:focus-within {
+  border-color: #7047eb;
+  outline: 2px solid #7047eb;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgb(112 71 235 / 14%);
+}
+
+.app-header__search-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.app-header__search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #302a3d;
+  font: inherit;
+  font-size: 12px;
+}
+
+.app-header__search input::placeholder {
+  color: #aaa4b3;
+}
+
+.app-header__shortcut {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  border: 1px solid #eeeaf4;
+  border-radius: 5px;
+  color: #a29bad;
+  font-family: inherit;
+  font-size: 10px;
+}
+
+.app-header__actions,
+.app-header__user {
+  display: flex;
+  align-items: center;
+}
+
+.app-header__actions {
+  gap: 19px;
+}
+
+.app-header__notification {
+  position: relative;
+  color: #746c83;
+  font-size: 21px;
+}
+
+.app-header__notification-dot {
+  position: absolute;
+  top: 1px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #8a65ee;
+}
+
+.app-header__divider {
+  width: 1px;
+  height: 32px;
+  background: #eeeaf4;
+}
+
+.app-header__user {
+  gap: 10px;
+}
+
+.app-header__avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: #eee8ff;
+  color: #6340c5;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.app-header__user-copy {
+  display: grid;
+  gap: 3px;
+}
+
+.app-header__user-copy strong {
+  color: #302a3d;
+  font-size: 11px;
+}
+
+.app-header__user-copy span {
+  color: #9993a3;
+  font-size: 10px;
+}
+
+.app-header__chevron {
+  margin-left: 3px;
+  color: #918a9e;
+}
+
+@media (max-width: 768px) {
+  .app-header {
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 42px;
+  }
+
+  .app-header__search {
+    height: 42px;
+  }
+
+  .app-header__shortcut,
+  .app-header__user-copy,
+  .app-header__chevron,
+  .app-header__divider {
+    display: none;
+  }
+
+  .app-header__actions {
+    gap: 13px;
+    padding-top: 9px;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-header__search {
+    width: auto;
+    flex: 1;
+  }
+}
