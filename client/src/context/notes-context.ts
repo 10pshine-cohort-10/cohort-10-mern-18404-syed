@@ -9,6 +9,7 @@ export type NotesContextValue = {
   createNote: (input: NewNote) => void
   updateNote: (id: string, updates: NoteUpdates) => void
   deleteNote: (id: string) => void
+  persistenceError: string | null
 }
 
 export const NotesContext = createContext<NotesContextValue | null>(null)
