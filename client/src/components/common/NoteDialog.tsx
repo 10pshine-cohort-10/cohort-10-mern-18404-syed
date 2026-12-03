@@ -10,9 +10,11 @@ function NoteDialog({ onClose, onSave }: NoteDialogProps) {
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
   const [category, setCategory] = useState('Personal')
+  const [validationError, setValidationError] = useState('')
 
   const dialogRef = useRef<HTMLElement>(null)
   const titleInputRef = useRef<HTMLInputElement>(null)
+  const contentInputRef = useRef<HTMLTextAreaElement>(null)
   const onCloseRef = useRef(onClose)
   const previouslyFocusedElement = useRef<HTMLElement | null>(null)
 
@@ -90,8 +92,19 @@ function NoteDialog({ onClose, onSave }: NoteDialogProps) {
     const trimmedTitle = title.trim()
     const trimmedContent = content.trim()
 
-    if (!trimmedTitle || !trimmedContent) return
+    if (!trimmedTitle) {
+      setValidationError('Please enter a title for your note.')
+      titleInputRef.current?.focus()
+      return
+    }
 
+    if (!trimmedContent) {
+      setValidationError('Please enter some content for your note.')
+      contentInputRef.current?.focus()
+      return
+    }
+
+    setValidationError('')
     onSave({ title: trimmedTitle, content: trimmedContent, category })
     onClose()
   }
@@ -129,22 +142,39 @@ function NoteDialog({ onClose, onSave }: NoteDialogProps) {
               ref={titleInputRef}
               maxLength={100}
               value={title}
-              onChange={event => setTitle(event.target.value)}
+              onChange={event => {
+                setTitle(event.target.value)
+                setValidationError('')
+              }}
               placeholder="Give your note a title"
               required
+              aria-invalid={validationError && !title.trim() ? true : undefined}
+              aria-describedby={validationError && !title.trim() ? 'note-dialog-validation-error' : undefined}
             />
           </label>
 
           <label className="note-dialog__field">
             <span>Content</span>
             <textarea
+              ref={contentInputRef}
               rows={7}
               value={content}
-              onChange={event => setContent(event.target.value)}
+              onChange={event => {
+                setContent(event.target.value)
+                setValidationError('')
+              }}
               placeholder="Start writing..."
               required
+              aria-invalid={validationError && title.trim() && !content.trim() ? true : undefined}
+              aria-describedby={validationError && title.trim() && !content.trim() ? 'note-dialog-validation-error' : undefined}
             />
           </label>
+
+          {validationError && (
+            <p id="note-dialog-validation-error" className="note-dialog__error" role="alert">
+              {validationError}
+            </p>
+          )}
 
           <label className="note-dialog__field">
             <span>Category</span>
