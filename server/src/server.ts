@@ -1,24 +1,25 @@
 import { createServer } from "node:http";
 import { app } from "./app.js";
 import { env } from "./config/env.js";
+import { logger } from "./utils/logger.js";
 
 const server = createServer(app);
 
 server.listen(env.PORT, () => {
-  console.info(`Notes App API listening on port ${env.PORT} (${env.NODE_ENV}).`);
+  logger.info({ port: env.PORT, environment: env.NODE_ENV }, "Notes App API listening");
 });
 
 const shutdown = (signal: NodeJS.Signals) => {
-  console.info(`${signal} received. Closing HTTP server...`);
+  logger.info({ signal }, "Shutdown signal received");
 
   server.close((error) => {
     if (error) {
-      console.error("Error while closing the HTTP server:", error);
+      logger.error({ err: error }, "Error while closing HTTP server");
       process.exitCode = 1;
       return;
     }
 
-    console.info("HTTP server closed.");
+    logger.info("HTTP server closed");
   });
 };
 
@@ -26,6 +27,6 @@ process.once("SIGINT", () => shutdown("SIGINT"));
 process.once("SIGTERM", () => shutdown("SIGTERM"));
 
 server.on("error", (error) => {
-  console.error("HTTP server error:", error);
+  logger.error({ err: error }, "HTTP server error");
   process.exitCode = 1;
 });

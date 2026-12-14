@@ -1,7 +1,8 @@
 import type { ErrorRequestHandler } from "express";
 import { HttpError } from "../utils/HttpError.js";
+import { logger } from "../utils/logger.js";
 
-export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, next) => {
+export const errorHandler: ErrorRequestHandler = (error: unknown, req, res, next) => {
   if (res.headersSent) {
     return next(error);
   }
@@ -25,7 +26,10 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, nex
       : "An unexpected error occurred.";
 
   if (statusCode >= 500) {
-    console.error("Unhandled request error:", error);
+    logger.error(
+      { err: error, method: req.method, path: req.path, statusCode },
+      "Unhandled request error",
+    );
   }
 
   res.status(statusCode).json({
