@@ -1,21 +1,31 @@
+import { createServer } from "node:http";
+import { app } from "./app.js";
+import { env } from "./config/env.js";
 
-import express, { Request, Response } from "express";
+const server = createServer(app);
 
-const app = express();
-const PORT = 5000;
-
-// Middleware to parse incoming JSON requests
-app.use(express.json());
-
-// Health check endpoint
-app.get("/api/health", (req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    message: "Notes App API is running!",
-  });
+server.listen(env.PORT, () => {
+  console.info(`Notes App API listening on port ${env.PORT} (${env.NODE_ENV}).`);
 });
 
-// Start the server
-app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
+const shutdown = (signal: NodeJS.Signals) => {
+  console.info(`${signal} received. Closing HTTP server...`);
+
+  server.close((error) => {
+    if (error) {
+      console.error("Error while closing the HTTP server:", error);
+      process.exitCode = 1;
+      return;
+    }
+
+    console.info("HTTP server closed.");
+  });
+};
+
+process.once("SIGINT", () => shutdown("SIGINT"));
+process.once("SIGTERM", () => shutdown("SIGTERM"));
+
+server.on("error", (error) => {
+  console.error("HTTP server error:", error);
+  process.exitCode = 1;
 });
