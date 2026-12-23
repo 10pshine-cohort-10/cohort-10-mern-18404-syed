@@ -1,21 +1,47 @@
+import { createServer } from "node:http";
+import { app } from "./app.js";
+import { env } from "./config/env.js";
+import { prisma } from "./data/prisma.js";
+import { logger } from "./utils/logger.js";
 
-import express, { Request, Response } from "express";
+const server = createServer(app);
+let shuttingDown = false;
 
-const app = express();
-const PORT = 5000;
-
-// Middleware to parse incoming JSON requests
-app.use(express.json());
-
-// Health check endpoint
-app.get("/api/health", (req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    message: "Notes App API is running!",
-  });
+server.listen(env.PORT, () => {
+  logger.info({ port: env.PORT, environment: env.NODE_ENV }, "Notes App API listening");
 });
 
-// Start the server
-app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
+async function shutdown(signal: NodeJS.Signals): Promise<void> {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info({ signal }, "Shutdown signal received");
+
+  let shutdownFailed = false;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
+    logger.info("HTTP server closed");
+  } catch (error) {
+    shutdownFailed = true;
+    logger.error({ err: error }, "Error while closing HTTP server");
+  } finally {
+    try {
+      await prisma.$disconnect();
+      logger.info("Prisma connection pool disconnected");
+    } catch (error) {
+      shutdownFailed = true;
+      logger.error({ err: error }, "Error while disconnecting Prisma");
+    }
+  }
+
+  if (shutdownFailed) process.exitCode = 1;
+}
+
+process.once("SIGINT", () => void shutdown("SIGINT"));
+process.once("SIGTERM", () => void shutdown("SIGTERM"));
+
+server.on("error", (error) => {
+  logger.error({ err: error }, "HTTP server error");
+  process.exitCode = 1;
 });
