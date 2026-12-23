@@ -33,9 +33,9 @@ function asObject(value: unknown): Record<string, unknown> {
 }
 
 function validEmail(value: unknown): value is string {
-  if (typeof value !== "string") return false;
+  if (typeof value !== "string" || value.length > 191) return false;
   const email = value.trim();
-  return email.length > 0 && email.length <= 191 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return email.length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 export function validateSignupBody(value: unknown): SignupInput {
@@ -49,18 +49,12 @@ export function validateSignupBody(value: unknown): SignupInput {
   if (typeof body.name !== "string" || !body.name.trim() || body.name.trim().length > 191) {
     throw new HttpError(400, "Name must contain between 1 and 191 characters.");
   }
-  return {
-    email: body.email.trim().toLowerCase(),
-    password: body.password,
-    name: body.name.trim(),
-  };
+  return { email: body.email.trim().toLowerCase(), password: body.password, name: body.name.trim() };
 }
 
 export function validateLoginBody(value: unknown): LoginInput {
   const body = asObject(value);
-  if (!validEmail(body.email)) {
-    throw new HttpError(400, "A valid email address is required.");
-  }
+  if (!validEmail(body.email)) throw new HttpError(400, "A valid email address is required.");
   if (typeof body.password !== "string" || !body.password || body.password.length > 128) {
     throw new HttpError(400, "A valid password is required.");
   }
@@ -79,8 +73,7 @@ export function validateCreateNoteBody(value: unknown): CreateNoteInput {
   if (typeof category !== "string" || !category.trim() || category.trim().length > 191) {
     throw new HttpError(400, "Category must contain between 1 and 191 characters.");
   }
-  const allowed = new Set(["title", "content", "category"]);
-  if (Object.keys(body).some((key) => !allowed.has(key))) {
+  if (Object.keys(body).some((key) => !new Set(["title", "content", "category"]).has(key))) {
     throw new HttpError(400, "Request contains unsupported note fields.");
   }
   return { title: body.title.trim(), content: body.content, category: category.trim() };

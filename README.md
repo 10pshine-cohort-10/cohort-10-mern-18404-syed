@@ -1,32 +1,12 @@
-
 # Cohort 10 Notes Management Application
 
 A full-stack Notes Management Application built as part of the 10Pearls Shine Internship Program — Cohort 10.
 
 ## Technology Stack
 
-### Frontend
-- React
-- TypeScript
-- Vite
-- ESLint
-
-### Backend
-- Node.js
-- Express.js
-- TypeScript
-- Prisma 7
-- MySQL
-
-## Project Structure
-
-```text
-.
-├── client/
-├── server/
-├── package.json
-└── README.md
-```
+- Frontend: React, TypeScript, Vite
+- Backend: Node.js, Express, TypeScript
+- Database: MySQL through Prisma 7
 
 ## Getting Started
 
@@ -36,22 +16,21 @@ Install dependencies from the repository root:
 npm install
 ```
 
-Create `server/.env` using `server/.env.example` as a template. Configure a MySQL database and set:
+Create `server/.env` using `server/.env.example` as a template. Configure:
 
 - `PORT` (default 5000)
 - `NODE_ENV` (development, test, or production)
-- `DATABASE_URL` (MySQL connection URL)
-- `JWT_SECRET` (unique random secret; production requires at least 32 characters)
+- `DATABASE_URL` (MySQL connection URL; required explicitly in production)
+- `JWT_SECRET` (production requires a unique random secret of at least 32 characters)
 - `LOG_LEVEL` (optional Pino level)
 
-Generate a strong production secret with `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`. Never commit `server/.env` or reuse the example secret in production.
-
-Run Prisma generation and migrations from the server workspace after configuring the database:
+Generate a strong production secret with:
 
 ```bash
-npm run prisma:generate --workspace=server
-npm run prisma:migrate --workspace=server
+node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
 ```
+
+Never commit `server/.env` or reuse the example secret in production. Generate the Prisma client from the server workspace with `npx prisma generate --schema=prisma/schema.prisma`. Apply the checked-in migration using the project's configured Prisma CLI/database environment.
 
 Run the frontend and backend:
 
@@ -83,8 +62,6 @@ Send the returned token as `Authorization: Bearer <token>`. Logout is stateless:
 Notes mutations are scoped to both note ID and authenticated owner in the database operation. Only title, content, category, favorite, and archived are editable. Protected fields such as ownerId, id, and timestamps cannot be changed through the API.
 
 ## Validation
-
-Backend tests:
 
 ```bash
 npm run test --workspace=server

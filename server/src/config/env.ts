@@ -6,7 +6,6 @@ if (existsSync(".env")) {
 
 const nodeEnv = process.env.NODE_ENV ?? "development";
 const allowedEnvironments = ["development", "test", "production"] as const;
-
 if (!allowedEnvironments.includes(nodeEnv as (typeof allowedEnvironments)[number])) {
   throw new Error("NODE_ENV must be development, test, or production.");
 }
@@ -16,7 +15,11 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error("PORT must be a valid TCP port between 1 and 65535.");
 }
 
-const databaseUrl = process.env.DATABASE_URL ?? "mysql://root@localhost:3306/notes_app";
+const configuredDatabaseUrl = process.env.DATABASE_URL;
+if (nodeEnv === "production" && !configuredDatabaseUrl?.trim()) {
+  throw new Error("Production requires DATABASE_URL to be configured explicitly.");
+}
+const databaseUrl = configuredDatabaseUrl ?? "mysql://root@localhost:3306/notes_app";
 let parsedDatabaseUrl: URL;
 try {
   parsedDatabaseUrl = new URL(databaseUrl);
