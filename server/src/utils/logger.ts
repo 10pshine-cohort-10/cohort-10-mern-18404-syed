@@ -1,9 +1,8 @@
 import pino from "pino";
-
-const isTest = process.env.NODE_ENV === "test";
+import { env } from "../config/env.js";
 
 export const logger = pino({
-  level: process.env.LOG_LEVEL ?? (isTest ? "silent" : "info"),
+  level: env.LOG_LEVEL,
   redact: {
     paths: [
       "req.headers.authorization",
@@ -17,7 +16,7 @@ export const logger = pino({
   },
   base: {
     service: "notes-api",
-    environment: process.env.NODE_ENV ?? "development",
+    environment: env.NODE_ENV,
   },
   timestamp: pino.stdTimeFunctions.isoTime,
 });

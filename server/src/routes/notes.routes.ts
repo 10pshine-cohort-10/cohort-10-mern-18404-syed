@@ -1,6 +1,65 @@
-import { Router } from "express"; import { prisma } from "../data/prisma.js"; import { requireAuth } from "../middleware/auth.js"; import { HttpError } from "../utils/HttpError.js";
-const r = Router(); r.use(requireAuth); const valid = (b: any) => { if (typeof b?.title !== "string" || !b.title.trim() || typeof b?.content !== "string") throw new HttpError(400, "Title and content are required."); };
-r.get("/", async (q,s,n) => { try { s.json({ success:true, data:await prisma.note.findMany({ where:{ ownerId:q.userId }, orderBy:{ updatedAt:"desc" } }) }); } catch(e){n(e);} });
-r.post("/", async (q,s,n) => { try { valid(q.body); const x=await prisma.note.create({data:{ownerId:q.userId!,title:q.body.title.trim(),content:q.body.content,category:q.body.category??"General"}}); s.status(201).json({success:true,data:x}); } catch(e){n(e);} });
-r.patch("/:id", async(q,s,n)=>{try{const o=await prisma.note.findFirst({where:{id:q.params.id,ownerId:q.userId}});if(!o)throw new HttpError(404,"Note not found.");const x=await prisma.note.update({where:{id:o.id},data:q.body});s.json({success:true,data:x});}catch(e){n(e);}});
-r.delete("/:id",async(q,s,n)=>{try{const o=await prisma.note.findFirst({where:{id:q.params.id,ownerId:q.userId}});if(!o)throw new HttpError(404,"Note not found.");await prisma.note.delete({where:{id:o.id}});s.status(204).send();}catch(e){n(e);}}); export default r;
+import { Router } from "express";
+import { prisma } from "../data/prisma.js";
+import { requireAuth } from "../middleware/auth.js";
+import { HttpError } from "../utils/HttpError.js";
+import { validateCreateNoteBody, validateUpdateNoteBody } from "../validation/requestValidation.js";
+
+const router = Router();
+router.use(requireAuth);
+
+router.get("/", async (req, res, next) => {
+  try {
+    const notes = await prisma.note.findMany({
+      where: { ownerId: req.userId },
+      orderBy: { updatedAt: "desc" },
+    });
+    res.json({ success: true, data: notes });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/", async (req, res, next) => {
+  try {
+    const input = validateCreateNoteBody(req.body);
+    const note = await prisma.note.create({
+      data: { ...input, ownerId: req.userId! },
+    });
+    res.status(201).json({ success: true, data: note });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.patch("/:id", async (req, res, next) => {
+  try {
+    const data = validateUpdateNoteBody(req.body);
+    const result = await prisma.note.updateMany({
+      where: { id: req.params.id, ownerId: req.userId },
+      data,
+    });
+    if (result.count === 0) throw new HttpError(404, "Note not found.");
+
+    const note = await prisma.note.findFirst({
+      where: { id: req.params.id, ownerId: req.userId },
+    });
+    if (!note) throw new HttpError(404, "Note not found.");
+    res.json({ success: true, data: note });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.delete("/:id", async (req, res, next) => {
+  try {
+    const result = await prisma.note.deleteMany({
+      where: { id: req.params.id, ownerId: req.userId },
+    });
+    if (result.count === 0) throw new HttpError(404, "Note not found.");
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+});
+
+export default router;

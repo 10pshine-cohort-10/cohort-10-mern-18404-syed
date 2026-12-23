@@ -1,40 +1,40 @@
 # Development Progress
 
-Updated: 2026-12-23
+Updated: 2026-12-24
 
-## Audit
+## Backend foundation and CodeRabbit remediation
 
-The repository contained a React/Vite UI with local mock-note persistence, an Express health endpoint, request logging, centralized 404/error middleware, and an initial Prisma MySQL schema. Authentication, API-backed notes, migrations, frontend auth, and automated quality integrations were missing.
+The backend uses Express, Prisma 7, and MySQL for authentication and notes persistence.
 
-## Requirement matrix
+The PR #4 review findings have been addressed in code:
+- Production startup rejects missing, empty, short, or placeholder JWT secrets.
+- Runtime Prisma configuration is loaded before adapter construction and uses the validated DATABASE_URL.
+- Logger settings come from the shared validated environment configuration.
+- Signup/login request bodies are validated as unknown input before use; email/name/database field bounds are enforced.
+- Duplicate-email unique-index races are mapped to HTTP 409.
+- Note create/update bodies use runtime validation and explicit editable-field allowlists.
+- PATCH and DELETE mutations include both note ID and authenticated owner ID in the database mutation itself.
+- Token parsing catches malformed payloads and compares signatures with timingSafeEqual.
+- Graceful shutdown attempts Prisma disconnect even if HTTP server closure fails.
+- Stateless logout behavior is explicitly documented: clients discard their token; copied tokens remain valid until expiry.
 
-| Requirement | Status | Evidence / remaining work |
-|---|---|---|
-| Signup/login/logout | In progress | Prisma-backed signup/login and authenticated logout endpoint; local smoke test passed |
-| Authorization and owner isolation | In progress | Prisma owner-scoped queries; cross-user delete smoke test returned 404 |
-| Notes CRUD | In progress | `/api/notes` uses Prisma; create and ownership behavior smoke-tested |
-| Rich-text editor | Pending | Existing UI is local mock implementation |
-| Pino logging | Partial | HTTP and auth logging exist; add database/user activity coverage |
-| MySQL schema/migrations | Complete foundation | Prisma schema, generated client, and applied migration `20261223171505_init`; local DB verified |
-| Global exception handling | Complete foundation | Consistent errors, 404, malformed JSON handling |
-| Mocha/Chai backend tests | Pending | Existing tests use Node test; add required Mocha/Chai suite |
-| Jest frontend tests | Pending | Add Jest and component tests |
-| SonarQube | Configured | `sonar-project.properties`; server/token and CI execution still required |
-| Responsive React screens | Partial | Dashboard/navigation exist; connect to authenticated API |
-| Documentation | In progress | This matrix and existing README; expand setup/API instructions |
+## Regression coverage added
 
-## Validation
+- Request validation tests cover malformed auth input, length bounds, create-note storage limits, partial PATCH updates, and protected fields.
+- Auth utility tests cover token tampering, malformed tokens, password verification, and malformed password hashes.
 
-- `npm run build` passed for client and server.
-- Existing server test suite passed: 3 tests.
-- Prisma client generation passed.
-- Database `mydb` was confirmed/created without modifying other databases.
-- Migration `20261223171505_init` applied successfully; `_prisma_migrations`, `user`, and `note` tables verified.
-- Database-backed smoke test passed: signup 201, note create 201, cross-user delete 404, login 200, logout 200.
-- Full build passed and existing server tests passed: 3/3.
-- SonarQube analysis has not been run because no server/token was provided.
+## Validation status
 
-## Branch / PR tracking
+The new tests and builds must be executed against the local project environment before this branch is considered fully verified. Do not treat the source changes alone as proof that CI or database integration tests passed.
 
-- Current working branch: `feature/backend-foundation`.
-- No new remote PR was created in this pass, per request.
+## Remaining project requirements
+
+| Requirement | Status |
+|---|---|
+| Backend auth and notes persistence | Implemented; regression tests added |
+| Rich-text editor | Pending |
+| Mocha/Chai backend tests | Pending; current suite uses Node test |
+| Jest frontend tests | Pending |
+| Frontend API integration | Pending |
+| SonarQube execution | Pending |
+| Database-backed integration regression tests | Pending |
