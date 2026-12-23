@@ -20,4 +20,5 @@ if (!allowedEnvironments.includes(nodeEnv as (typeof allowedEnvironments)[number
 export const env = Object.freeze({
   PORT: port,
   NODE_ENV: nodeEnv as (typeof allowedEnvironments)[number],
+  JWT_SECRET: process.env.JWT_SECRET ?? "development-only-change-me",
 });

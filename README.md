@@ -62,6 +62,14 @@ Once the backend is running, visit:
 
 http://localhost:5000/api/health
 
-## Project Status
+## API
 
-Initial project setup completed. Application features will be implemented incrementally.
+Authentication endpoints are `POST /api/auth/signup` and `POST /api/auth/login`.
+Authenticated note endpoints are `GET|POST /api/notes`, `PATCH|DELETE /api/notes/:id`.
+Send the returned token as `Authorization: Bearer <token>`.
+
+Set `DATABASE_URL`, `JWT_SECRET`, `PORT`, and `NODE_ENV` in `server/.env`. The Prisma schema is in `server/prisma/schema.prisma`; run Prisma generation and migrations after configuring MySQL.
+
+## Project status
+
+Backend authentication and owner-scoped CRUD foundations are implemented. See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) for the requirement matrix, validation results, and remaining work.

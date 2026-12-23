@@ -1,0 +1,10 @@
+import { Router } from "express";
+import { prisma } from "../data/prisma.js";
+import { HttpError } from "../utils/HttpError.js";
+import { hashPassword, signToken, verifyPassword } from "../utils/auth.js";
+import { requireAuth } from "../middleware/auth.js";
+const router = Router();
+router.post("/signup", async (req, res, next) => { try { const { email, password, name } = req.body ?? {}; if (typeof email !== "string" || !/^\S+@\S+\.\S+$/.test(email) || typeof password !== "string" || password.length < 8 || typeof name !== "string" || !name.trim()) throw new HttpError(400, "Name, valid email, and password of at least 8 characters are required."); const e = email.toLowerCase(); if (await prisma.user.findUnique({ where: { email: e } })) throw new HttpError(409, "Email is already registered."); const u = await prisma.user.create({ data: { email: e, name: name.trim(), passwordHash: await hashPassword(password) } }); res.status(201).json({ success: true, data: { user: { id: u.id, email: u.email, name: u.name }, token: signToken(u.id) } }); } catch (e) { next(e); } });
+router.post("/login", async (req, res, next) => { try { const u = await prisma.user.findUnique({ where: { email: String(req.body?.email).toLowerCase() } }); if (!u || typeof req.body?.password !== "string" || !(await verifyPassword(req.body.password, u.passwordHash))) throw new HttpError(401, "Invalid email or password."); res.json({ success: true, data: { user: { id: u.id, email: u.email, name: u.name }, token: signToken(u.id) } }); } catch (e) { next(e); } });
+router.post("/logout", requireAuth, (_req, res) => res.json({ success: true, message: "Logged out successfully." }));
+export default router;
