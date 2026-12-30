@@ -1,56 +1,45 @@
-
 # Cohort 10 Notes Management Application
 
 A full-stack Notes Management Application built as part of the 10Pearls Shine Internship Program — Cohort 10.
 
 ## Technology Stack
 
-### Frontend
-- React
-- TypeScript
-- Vite
-- ESLint
-
-### Backend
-- Node.js
-- Express.js
-- TypeScript
-
-### Development Tools
-- npm Workspaces
-- Git and GitHub
-
-## Project Structure
-
-```text
-.
-├── client/     # React frontend
-├── server/     # Express backend
-├── package.json
-└── README.md
-```
+- Frontend: React, TypeScript, Vite
+- Backend: Node.js, Express, TypeScript
+- Database: MySQL through Prisma 7
 
 ## Getting Started
 
-### Install dependencies
+Install dependencies from the repository root:
 
 ```bash
 npm install
 ```
 
-### Run the frontend
+Create `server/.env` using `server/.env.example` as a template. Configure:
+
+- `PORT` (default 5000)
+- `NODE_ENV` (development, test, or production)
+- `DATABASE_URL` (MySQL connection URL; required explicitly in production)
+- `JWT_SECRET` (production requires a unique random secret of at least 32 characters)
+- `LOG_LEVEL` (optional Pino level)
+
+Generate a strong production secret with:
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
+```
+
+Never commit `server/.env` or reuse the example secret in production. Generate the Prisma client from the server workspace with `npx prisma generate --schema=prisma/schema.prisma`. Apply the checked-in migration using the project's configured Prisma CLI/database environment.
+
+Run the frontend and backend:
 
 ```bash
 npm run dev:client
-```
-
-### Run the backend
-
-```bash
 npm run dev:server
 ```
 
-### Build both applications
+Build both applications:
 
 ```bash
 npm run build
@@ -58,10 +47,25 @@ npm run build
 
 ## Backend Health Check
 
-Once the backend is running, visit:
+Visit http://localhost:5000/api/health.
 
-http://localhost:5000/api/health
+## API
 
-## Project Status
+- `POST /api/auth/signup`
+- `POST /api/auth/login`
+- `POST /api/auth/logout` (requires bearer token)
+- `GET|POST /api/notes`
+- `PATCH|DELETE /api/notes/:id`
 
-Initial project setup completed. Application features will be implemented incrementally.
+Send the returned token as `Authorization: Bearer <token>`. Logout is stateless: the client must discard its token. A copied token remains valid until its 24-hour expiry; this endpoint does not provide server-side revocation.
+
+Notes mutations are scoped to both note ID and authenticated owner in the database operation. Only title, content, category, favorite, and archived are editable. Protected fields such as ownerId, id, and timestamps cannot be changed through the API.
+
+## Validation
+
+```bash
+npm run test --workspace=server
+npm run build --workspace=server
+```
+
+See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) for implementation status and verification evidence.
